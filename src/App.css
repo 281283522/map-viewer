@@ -107,3 +107,251 @@
   text-align: left;
   margin: 2rem 0;
 }
+
+/* Flex演示页面样式 */
+.flex-demo-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: left;
+}
+
+/* 主内容区域 - 左右布局 */
+.main-content {
+  display: flex;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+/* 左侧控制面板 */
+.control-panel {
+  flex: 1;
+  max-width: 600px;
+  overflow-y: auto;
+  max-height: 800px;
+  padding-right: 1rem;
+}
+
+/* 右侧预览区域 */
+.preview-panel {
+  flex: 1;
+  min-width: 500px;
+}
+
+/* 部分样式 */
+.section {
+  margin: 3rem 0;
+  padding: 2rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.section h2 {
+  margin-top: 0;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #646cff;
+}
+
+/* 属性组样式 */
+.property-group {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.property-group h3 {
+  margin-top: 0;
+  color: #333;
+}
+
+/* 控制组样式 */
+.control-group {
+  margin: 1rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.control-group button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.control-group button:hover {
+  background-color: #f0f0f0;
+}
+
+.control-group button.active {
+  background-color: #646cff;
+  color: white;
+  border-color: #646cff;
+}
+
+/* 项目控制样式 */
+.item-control {
+  margin: 0.5rem 0;
+  display: flex;
+  align-items: center;
+}
+
+.item-control label {
+  width: 80px;
+  font-weight: bold;
+}
+
+.item-control input,
+.item-control select {
+  padding: 0.3rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+/* 属性值展示样式 */
+.property-values {
+  margin: 2rem 0;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+}
+
+/* 注意事项样式 */
+.notes {
+  margin: 1rem 0;
+}
+
+.notes h3 {
+  color: #333;
+}
+
+.notes ul {
+  margin-left: 1.5rem;
+}
+
+.notes li {
+  margin: 0.5rem 0;
+}
+
+/* 红黑树演示页面样式 */
+.red-black-tree-demo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: left;
+}
+
+/* 控制区域样式 */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.control-group label {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.control-group input[type="number"] {
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 100px;
+}
+
+.control-group select {
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.control-group button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.control-group button:hover {
+  background-color: #f0f0f0;
+}
+
+.control-group button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* 可视化区域样式 */
+.visualization {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+/* 操作日志区域样式 */
+.operation-log {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.log-container {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.log-item {
+  padding: 0.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.log-item.current {
+  background-color: #e3f2fd;
+  font-weight: bold;
+}
+
+/* 树信息区域样式 */
+.tree-info,
+.algorithm-info {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.tree-info ul,
+.algorithm-info ul {
+  margin-left: 1.5rem;
+}
+
+.tree-info li,
+.algorithm-info li {
+  margin: 0.5rem 0;
+}
