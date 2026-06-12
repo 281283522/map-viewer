@@ -1,9 +1,16 @@
-import { useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import "./App.css";
+import TestComponent from './components/TestComponent';
+import './App.css';
 
 function App() {
-  return <div>asdf</div>;
+  return (
+    <div className="app">
+
+      <a href="/src/assets/app-release.apk" download="app-release.apk">
+        下载app-release.apk
+      </a>
+      <TestComponent />
+    </div>
+  );
 }
 
 export default App;
