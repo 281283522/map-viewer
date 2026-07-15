@@ -1,5 +1,227 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./Test.module.scss";
+
+/* ========== 录音录像模块 ========== */
+
+const RECORD_TYPES = {
+  audio: { mimeType: "audio/webm;codecs=opus", label: "录音" },
+  video: { mimeType: "video/webm;codecs=vp9,opus", label: "录像" },
+};
+
+function RecorderPanel() {
+  const [mode, setMode] = useState(null); // null | "audio" | "video"
+  const [state, setState] = useState("idle"); // idle | prepared | recording | done
+  const [error, setError] = useState("");
+  const [recordedBlob, setRecordedBlob] = useState(null);
+  const streamRef = useRef(null);
+  const recorderRef = useRef(null);
+  const chunksRef = useRef([]);
+  const videoRef = useRef(null);
+
+  // 清理流
+  const stopStream = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  // 开始准备设备
+  const startPrepare = useCallback(
+    async (m) => {
+      setMode(m);
+      setState("prepared");
+      setError("");
+      setRecordedBlob(null);
+      chunksRef.current = [];
+      stopStream();
+
+      try {
+        const isVideo = m === "video";
+        const constraints = isVideo
+          ? { audio: true, video: { facingMode: "environment", width: { ideal: 640 } } }
+          : { audio: true };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        streamRef.current = stream;
+
+        // 视频预览
+        if (isVideo && videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (err) {
+        setError(err.message || "获取设备失败，请检查权限");
+        setState("idle");
+      }
+    },
+    [stopStream]
+  );
+
+  // 开始录制
+  const startRecord = useCallback(() => {
+    if (!streamRef.current) return;
+    const cfg = mode === "video" ? RECORD_TYPES.video : RECORD_TYPES.audio;
+    chunksRef.current = [];
+
+    try {
+      const recorder = new MediaRecorder(streamRef.current, {
+        mimeType: cfg.mimeType,
+      });
+      recorderRef.current = recorder;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: cfg.mimeType });
+        setRecordedBlob(blob);
+        setState("done");
+        stopStream();
+      };
+      recorder.onerror = () => {
+        setError("录制过程中出错");
+        setState("idle");
+        stopStream();
+      };
+
+      recorder.start();
+      setState("recording");
+    } catch (err) {
+      setError("不支持的录制格式");
+    }
+  }, [mode, stopStream]);
+
+  // 停止录制
+  const stopRecord = useCallback(() => {
+    if (recorderRef.current && recorderRef.current.state === "recording") {
+      recorderRef.current.stop();
+    }
+  }, []);
+
+  // 取消
+  const cancelRecord = useCallback(() => {
+    stopStream();
+    setMode(null);
+    setState("idle");
+    setError("");
+    setRecordedBlob(null);
+  }, [stopStream]);
+
+  // 下载
+  const download = useCallback(() => {
+    if (!recordedBlob) return;
+    const ext = mode === "video" ? "webm" : "webm";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(recordedBlob);
+    a.download = `record_${Date.now()}.${ext}`;
+    a.click();
+  }, [recordedBlob, mode]);
+
+  // 回放 URL
+  const playbackUrl = recordedBlob ? URL.createObjectURL(recordedBlob) : null;
+
+  return (
+    <div className={styles.recorderPanel}>
+      <div className={styles.recorderHeader}>
+        <h2>录音 / 录像</h2>
+      </div>
+
+      {/* 选择模式（idle 状态） */}
+      {state === "idle" && (
+        <div className={styles.modeSelect}>
+          <button
+            className={`${styles.modeBtn} ${styles.audioBtn}`}
+            onClick={() => startPrepare("audio")}
+          >
+            <span className={styles.modeIcon}>🎤</span>
+            <span>录音</span>
+          </button>
+          <button
+            className={`${styles.modeBtn} ${styles.videoBtn}`}
+            onClick={() => startPrepare("video")}
+          >
+            <span className={styles.modeIcon}>📹</span>
+            <span>录像</span>
+          </button>
+        </div>
+      )}
+
+      {/* 准备 / 录制中 */}
+      {(state === "prepared" || state === "recording") && (
+        <div className={styles.recorderBody}>
+          {/* 视频预览（录像模式） */}
+          {mode === "video" && (
+            <video ref={videoRef} className={styles.previewVideo} autoPlay muted playsInline />
+          )}
+
+          {/* 音频录制指示 */}
+          {mode === "audio" && state === "prepared" && (
+            <div className={styles.audioReady}>
+              <span className={styles.micIcon}>🎙️</span>
+              <p>麦克风已就绪，点击开始录音</p>
+            </div>
+          )}
+
+          {/* 录制中指示 */}
+          {state === "recording" && (
+            <div className={styles.recordingIndicator}>
+              <span className={styles.recDot} />
+              <span>录制中...</span>
+            </div>
+          )}
+
+          {/* 录制控制按钮 */}
+          <div className={styles.recorderActions}>
+            {state === "prepared" && (
+              <button className={styles.startRecBtn} onClick={startRecord}>
+                开始录制
+              </button>
+            )}
+            {state === "recording" && (
+              <button className={styles.stopRecBtn} onClick={stopRecord}>
+                停止录制
+              </button>
+            )}
+            <button className={styles.cancelBtn} onClick={cancelRecord}>
+              取消
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 错误提示 */}
+      {error && <div className={styles.recorderError}>{error}</div>}
+
+      {/* 录制完成 */}
+      {state === "done" && (
+        <div className={styles.recorderResult}>
+          <p className={styles.resultLabel}>录制完成</p>
+
+          {mode === "audio" && playbackUrl && (
+            <audio controls src={playbackUrl} className={styles.playbackAudio} />
+          )}
+
+          {mode === "video" && playbackUrl && (
+            <video controls src={playbackUrl} className={styles.playbackVideo} />
+          )}
+
+          <div className={styles.resultActions}>
+            <button className={styles.downloadBtn} onClick={download}>
+              下载文件
+            </button>
+            <button className={styles.reRecordBtn} onClick={cancelRecord}>
+              重新录制
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ========== 地图定位模块 ========== */
 
 const AMAP_KEY = "61037137803fa51759db615c94c099ce";
 const AMAP_URL = `https://webapi.amap.com/maps?v=2.0&key=${AMAP_KEY}&plugin=AMap.Geolocation`;
@@ -106,6 +328,9 @@ function TestPage() {
         <h1>高德地图定位服务</h1>
         <p>基于高德 JS API 的网页定位-test1</p>
       </div>
+
+      {/* 录音录像模块 */}
+      <RecorderPanel />
 
       {/* 地图容器 */}
       <div ref={mapRef} className={styles.mapContainer} />
