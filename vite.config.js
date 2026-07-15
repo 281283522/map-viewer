@@ -8,12 +8,19 @@ export default defineConfig({
     // 配置 PWA 插件
   ],
   server: {
-    port: 5173,
+    port: 5177,
     host: "0.0.0.0",
     open: true,
+    hmr: true,
+    progress: true,
+    headers: {
+      // 跨域策略（加载高德地图时需注释掉）
+      // "Cross-Origin-Embedder-Policy": "require-corp",
+      // "Cross-Origin-Opener-Policy": "same-origin",
+    },
   },
   css: {
-  
+
   },
   resolve: {
     alias: {
